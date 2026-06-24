@@ -2,11 +2,8 @@
 
 Sistema backend distribuido para la gestion de un gimnasio, construido con Java 21, Spring Boot, Spring Cloud, MySQL, Docker, Eureka, API Gateway, Swagger/OpenAPI, JUnit y Mockito.
 
-## Integrantes
-
-- Completar nombre integrante 1
-- Completar nombre integrante 2
-- Completar nombre integrante 3
+## Integrante:
+Nicolás vega
 
 ## Descripcion General
 
@@ -283,6 +280,6 @@ https://github.com/Nicricht/spartangym-microservicios
 Rama preparada:
 
 ```text
-codex/spartangym-docker-docs
+/spartangym-docker-docs
 ```
 
