@@ -1,0 +1,269 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: spartangym-mysql
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "3306:3306"
+    volumes:
+      - spartangym-mysql-data:/var/lib/mysql
+      - ./scripts/create-databases.sql:/docker-entrypoint-initdb.d/01-create-databases.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - spartangym-net
+
+  eureka-server:
+    build:
+      context: ./eureka-server
+    container_name: spartangym-eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - spartangym-net
+
+  autentificacion:
+    build:
+      context: ./autentificacion
+    container_name: spartangym-autentificacion
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    networks:
+      - spartangym-net
+
+  clase:
+    build:
+      context: ./clase
+    container_name: spartangym-clase
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "8081:8081"
+    networks:
+      - spartangym-net
+
+  inventario:
+    build:
+      context: ./inventario
+    container_name: spartangym-inventario
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "8082:8082"
+    networks:
+      - spartangym-net
+
+  finanzas:
+    build:
+      context: ./finanzas
+    container_name: spartangym-finanzas
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "8083:8083"
+    networks:
+      - spartangym-net
+
+  planes:
+    build:
+      context: ./planes
+    container_name: spartangym-planes
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "8084:8084"
+    networks:
+      - spartangym-net
+
+  rutinas:
+    build:
+      context: ./rutinas
+    container_name: spartangym-rutinas
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "8085:8085"
+    networks:
+      - spartangym-net
+
+  asistencia:
+    build:
+      context: ./asistencia
+    container_name: spartangym-asistencia
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "8086:8086"
+    networks:
+      - spartangym-net
+
+  reservas:
+    build:
+      context: ./reservas
+    container_name: spartangym-reservas
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "8087:8087"
+    networks:
+      - spartangym-net
+
+  notificaciones:
+    build:
+      context: ./notificaciones
+    container_name: spartangym-notificaciones
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "8088:8088"
+    networks:
+      - spartangym-net
+
+  resenas:
+    build:
+      context: ./resenas
+    container_name: spartangym-resenas
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    ports:
+      - "8089:8089"
+    networks:
+      - spartangym-net
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: spartangym-api-gateway
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      eureka-server:
+        condition: service_started
+      autentificacion:
+        condition: service_started
+      clase:
+        condition: service_started
+      inventario:
+        condition: service_started
+      finanzas:
+        condition: service_started
+      planes:
+        condition: service_started
+      rutinas:
+        condition: service_started
+      asistencia:
+        condition: service_started
+      reservas:
+        condition: service_started
+      notificaciones:
+        condition: service_started
+      resenas:
+        condition: service_started
+    ports:
+      - "8090:8090"
+    networks:
+      - spartangym-net
+
+volumes:
+  spartangym-mysql-data:
+
+networks:
+  spartangym-net:
+    driver: bridge

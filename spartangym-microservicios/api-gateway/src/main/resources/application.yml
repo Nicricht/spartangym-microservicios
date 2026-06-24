@@ -1,0 +1,144 @@
+spring:
+  application:
+    name: spartan-api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          routes:
+            - id: autentificacion
+              uri: lb://spartan-autentificacion
+              predicates:
+                - Path=/api/v1/auth/**,/api/v1/usuarios/**
+            - id: clase
+              uri: lb://spartan-clase
+              predicates:
+                - Path=/api/v1/clases/**
+            - id: inventario
+              uri: lb://spartan-inventario
+              predicates:
+                - Path=/api/v1/productos/**,/api/v1/equipos/**
+            - id: finanzas
+              uri: lb://spartan-finanzas
+              predicates:
+                - Path=/api/v1/pagos/**,/api/v1/boletas/**,/api/v1/deudas/**
+            - id: planes
+              uri: lb://spartan-planes
+              predicates:
+                - Path=/api/v1/planes/**,/api/v1/membresias/**
+            - id: rutinas
+              uri: lb://spartan-rutinas
+              predicates:
+                - Path=/api/v1/rutinas/**,/api/v1/ejercicios/**
+            - id: asistencia
+              uri: lb://spartan-asistencia
+              predicates:
+                - Path=/api/v1/asistencias/**
+            - id: reservas
+              uri: lb://spartan-reservas
+              predicates:
+                - Path=/api/v1/reservas/**
+            - id: notificaciones
+              uri: lb://spartan-notificaciones
+              predicates:
+                - Path=/api/v1/notificaciones/**
+            - id: resenas
+              uri: lb://spartan-resenas
+              predicates:
+                - Path=/api/v1/resenas/**
+            - id: openapi-autentificacion
+              uri: lb://spartan-autentificacion
+              predicates:
+                - Path=/openapi/autentificacion
+              filters:
+                - SetPath=/v3/api-docs
+            - id: openapi-clase
+              uri: lb://spartan-clase
+              predicates:
+                - Path=/openapi/clase
+              filters:
+                - SetPath=/v3/api-docs
+            - id: openapi-inventario
+              uri: lb://spartan-inventario
+              predicates:
+                - Path=/openapi/inventario
+              filters:
+                - SetPath=/v3/api-docs
+            - id: openapi-finanzas
+              uri: lb://spartan-finanzas
+              predicates:
+                - Path=/openapi/finanzas
+              filters:
+                - SetPath=/v3/api-docs
+            - id: openapi-planes
+              uri: lb://spartan-planes
+              predicates:
+                - Path=/openapi/planes
+              filters:
+                - SetPath=/v3/api-docs
+            - id: openapi-rutinas
+              uri: lb://spartan-rutinas
+              predicates:
+                - Path=/openapi/rutinas
+              filters:
+                - SetPath=/v3/api-docs
+            - id: openapi-asistencia
+              uri: lb://spartan-asistencia
+              predicates:
+                - Path=/openapi/asistencia
+              filters:
+                - SetPath=/v3/api-docs
+            - id: openapi-reservas
+              uri: lb://spartan-reservas
+              predicates:
+                - Path=/openapi/reservas
+              filters:
+                - SetPath=/v3/api-docs
+            - id: openapi-notificaciones
+              uri: lb://spartan-notificaciones
+              predicates:
+                - Path=/openapi/notificaciones
+              filters:
+                - SetPath=/v3/api-docs
+            - id: openapi-resenas
+              uri: lb://spartan-resenas
+              predicates:
+                - Path=/openapi/resenas
+              filters:
+                - SetPath=/v3/api-docs
+
+server:
+  port: 8090
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: autentificacion
+        url: /openapi/autentificacion
+      - name: clase
+        url: /openapi/clase
+      - name: inventario
+        url: /openapi/inventario
+      - name: finanzas
+        url: /openapi/finanzas
+      - name: planes
+        url: /openapi/planes
+      - name: rutinas
+        url: /openapi/rutinas
+      - name: asistencia
+        url: /openapi/asistencia
+      - name: reservas
+        url: /openapi/reservas
+      - name: notificaciones
+        url: /openapi/notificaciones
+      - name: resenas
+        url: /openapi/resenas
