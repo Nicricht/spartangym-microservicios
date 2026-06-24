@@ -1,0 +1,10 @@
+CREATE DATABASE IF NOT EXISTS db_spartangym_auth;
+CREATE DATABASE IF NOT EXISTS db_spartangym_clase;
+CREATE DATABASE IF NOT EXISTS db_spartangym_inventario;
+CREATE DATABASE IF NOT EXISTS db_spartangym_finanzas;
+CREATE DATABASE IF NOT EXISTS db_spartangym_planes;
+CREATE DATABASE IF NOT EXISTS db_spartangym_rutinas;
+CREATE DATABASE IF NOT EXISTS db_spartangym_asistencia;
+CREATE DATABASE IF NOT EXISTS db_spartangym_reservas;
+CREATE DATABASE IF NOT EXISTS db_spartangym_notificaciones;
+CREATE DATABASE IF NOT EXISTS db_spartangym_resenas;

@@ -1,0 +1,13 @@
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+*.class
+*.log
+
+.idea/
+.vscode/
+.codex-remote-attachments/
+
+.DS_Store
+Thumbs.db
+~$*.docx
