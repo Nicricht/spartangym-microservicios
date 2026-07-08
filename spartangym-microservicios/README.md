@@ -157,35 +157,61 @@ http://localhost:8084/v3/api-docs
 
 Cambiar `8084` por el puerto del servicio que se quiera revisar.
 
+## Ejecucion Recomendada
+
+La forma mas simple para una demostracion es ejecutar el script principal:
+
+```powershell
+.\scripts\start-spartangym.ps1
+```
+
+El script intenta iniciar primero con Docker Compose. Si Docker no esta disponible, usa el modo local con H2, que no requiere MySQL instalado.
+
+Si Windows bloquea scripts PowerShell, ejecutar:
+
+```powershell
+.\start-spartangym.cmd
+```
+
+Verificar que todo responde:
+
+```powershell
+.\scripts\verify-spartangym.ps1
+```
+
+Alternativa sin bloqueo de politicas:
+
+```powershell
+.\verify-spartangym.cmd
+```
+
+Detener todo:
+
+```powershell
+.\scripts\stop-all.ps1
+```
+
+Alternativa sin bloqueo de politicas:
+
+```powershell
+.\stop-spartangym.cmd
+```
+
 ## Ejecucion Local Sin Docker
 
 Requisitos:
 
 - JDK 21
 - Maven
-- MySQL
-- Bases de datos creadas
-
-Crear bases de datos:
-
-```sql
-CREATE DATABASE db_spartangym_auth;
-CREATE DATABASE db_spartangym_clase;
-CREATE DATABASE db_spartangym_inventario;
-CREATE DATABASE db_spartangym_finanzas;
-CREATE DATABASE db_spartangym_planes;
-CREATE DATABASE db_spartangym_rutinas;
-CREATE DATABASE db_spartangym_asistencia;
-CREATE DATABASE db_spartangym_reservas;
-CREATE DATABASE db_spartangym_notificaciones;
-CREATE DATABASE db_spartangym_resenas;
-```
+- No requiere MySQL si se usa el perfil `local`
 
 Ejecutar todos los servicios en Windows:
 
 ```powershell
 .\scripts\run-all.ps1
 ```
+
+Ese script ejecuta los microservicios con `SPRING_PROFILES_ACTIVE=local` y cada servicio usa una base H2 en memoria.
 
 Detener servicios locales:
 
