@@ -10,6 +10,8 @@ import com.spartangym.reservas.dto.ReservaCreateDTO;
 import com.spartangym.reservas.dto.ReservaDTO;
 import com.spartangym.reservas.model.Reserva;
 import com.spartangym.reservas.repository.ReservaRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -19,6 +21,8 @@ import java.util.Optional;
 
 @Service
 public class ReservaService {
+
+    private static final Logger log = LoggerFactory.getLogger(ReservaService.class);
 
     private final ReservaRepository repository;
     private final PlanesClient planesClient;
@@ -81,6 +85,7 @@ public class ReservaService {
     }
 
     public ReservaDTO crear(ReservaCreateDTO dto) {
+        log.info("RESERVA_CREATE_REQUEST usuarioId={} claseId={}", dto.getUsuarioId(), dto.getClaseId());
         validarMembresia(dto.getUsuarioId());
         validarDisponibilidadClase(dto.getClaseId());
 
@@ -92,6 +97,7 @@ public class ReservaService {
         reserva.setFechaCreacion(LocalDateTime.now());
 
         Reserva guardada = repository.save(reserva);
+        log.info("RESERVA_CREATED reservaId={} usuarioId={} claseId={}", guardada.getId(), guardada.getUsuarioId(), guardada.getClaseId());
 
         enviarNotificacion(
                 guardada.getUsuarioId(),
@@ -104,6 +110,7 @@ public class ReservaService {
     }
 
     public Optional<ReservaDTO> cancelar(Integer id) {
+        log.info("RESERVA_CANCEL_REQUEST reservaId={}", id);
         Optional<Reserva> reservaOpt = repository.findById(id);
 
         if (reservaOpt.isEmpty()) {
@@ -114,6 +121,7 @@ public class ReservaService {
         reserva.setEstado("CANCELADA");
 
         Reserva actualizada = repository.save(reserva);
+        log.info("RESERVA_CANCELLED reservaId={} usuarioId={}", actualizada.getId(), actualizada.getUsuarioId());
 
         enviarNotificacion(
                 actualizada.getUsuarioId(),
@@ -140,6 +148,7 @@ public class ReservaService {
         MembresiaVigenteDTO membresia = planesClient.buscarMembresiaVigente(usuarioId);
 
         if (membresia == null || membresia.getVigente() == null || !membresia.getVigente()) {
+            log.warn("RESERVA_MEMBERSHIP_REJECTED usuarioId={}", usuarioId);
             throw new IllegalArgumentException("El usuario no tiene membresía vigente");
         }
     }
@@ -148,6 +157,7 @@ public class ReservaService {
         DisponibilidadClaseDTO disponibilidad = claseClient.obtenerDisponibilidad(claseId);
 
         if (disponibilidad == null || disponibilidad.getDisponible() == null || !disponibilidad.getDisponible()) {
+            log.warn("RESERVA_CLASS_REJECTED claseId={}", claseId);
             throw new IllegalArgumentException("La clase no tiene cupos disponibles");
         }
     }
@@ -162,9 +172,10 @@ public class ReservaService {
             );
 
             notificacionesClient.crear(dto);
+            log.info("RESERVA_NOTIFICATION_SENT usuarioId={} canal={}", usuarioId, canal);
 
         } catch (Exception ex) {
-            System.out.println("No se pudo enviar la notificación: " + ex.getMessage());
+            log.warn("RESERVA_NOTIFICATION_FAILED usuarioId={} canal={} message={}", usuarioId, canal, ex.getMessage());
         }
     }
 

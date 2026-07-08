@@ -6,7 +6,7 @@ Sistema backend distribuido para la gestion de un gimnasio, construido con Java 
 
 Nicolás Vega
 
-## Descripcion Generalz
+## Descripcion General
 
 SpartanGym esta organizado como una arquitectura de microservicios. Cada servicio resuelve una responsabilidad del negocio y expone endpoints REST. El acceso externo se centraliza mediante `api-gateway`, mientras que `eureka-server` permite registrar y descubrir los microservicios por nombre.
 
@@ -281,6 +281,6 @@ https://github.com/Nicricht/spartangym-microservicios
 Rama preparada:
 
 ```text
-/spartangym-docker-docs
+proyecto-final-entrega
 ```
 
