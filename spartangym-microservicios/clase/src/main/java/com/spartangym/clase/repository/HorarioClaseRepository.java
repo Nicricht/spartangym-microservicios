@@ -10,7 +10,7 @@ import java.util.List;
 @Repository
 public interface HorarioClaseRepository extends JpaRepository<HorarioClase, Integer> {
 
-    List<HorarioClase> findByClaseId(Integer claseId);
+    List<HorarioClase> findByClase_Id(Integer claseId);
 
     List<HorarioClase> findByFecha(LocalDate fecha);
 

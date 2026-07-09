@@ -95,6 +95,24 @@ function Wait-Http($url, $seconds) {
     return $false
 }
 
+function Assert-ProjectPortsAvailable {
+    $ports = @(8080, 8081, 8082, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8761)
+    $conflicts = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+        Where-Object { $ports -contains $_.LocalPort }
+
+    if (-not $conflicts) {
+        return
+    }
+
+    $details = $conflicts | ForEach-Object {
+        $process = Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue
+        $name = if ($process) { $process.ProcessName } else { "PID $($_.OwningProcess)" }
+        "puerto $($_.LocalPort): $name"
+    }
+
+    throw "Hay puertos ocupados. Ejecuta stop-spartangym.cmd si SpartanGym ya estaba iniciado o cierra el programa indicado: $($details -join ', ')"
+}
+
 function Start-WithDocker {
     if (-not (Test-DockerReady)) {
         Write-Host "Docker no esta disponible. Se usara el modo local con H2."
@@ -155,6 +173,7 @@ function Start-LocalService($service, $delaySeconds) {
 
 function Start-WithLocalH2 {
     Configure-Java
+    Assert-ProjectPortsAvailable
 
     if (-not (Test-Command "mvn")) {
         throw "Maven no esta disponible. Para modo local instala Maven o usa Docker Desktop."

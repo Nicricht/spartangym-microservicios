@@ -177,7 +177,7 @@ public class DataLoader implements CommandLineRunner {
     ) {
         Membresia membresia = new Membresia();
         membresia.setUsuarioId(usuarioId);
-        membresia.setPlanId(planId);
+        membresia.setPlan(planRepository.findById(planId).orElseThrow());
         membresia.setFechaInicio(fechaInicio);
         membresia.setFechaFin(fechaFin);
         membresia.setEstado(estado);

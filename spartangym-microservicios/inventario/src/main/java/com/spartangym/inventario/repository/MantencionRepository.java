@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface MantencionRepository extends JpaRepository<Mantencion, Integer> {
 
-    List<Mantencion> findByEquipoId(Integer equipoId);
+    List<Mantencion> findByEquipo_Id(Integer equipoId);
 
     List<Mantencion> findByEstadoIgnoreCase(String estado);
 }

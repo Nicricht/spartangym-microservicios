@@ -3,7 +3,6 @@ $ErrorActionPreference = "Stop"
 $root = (Split-Path -Parent $PSScriptRoot).ToLowerInvariant()
 $rootPath = Split-Path -Parent $PSScriptRoot
 $pidFile = Join-Path $rootPath ".run\local-pids.txt"
-$ports = @(8080, 8081, 8082, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8761)
 $processIds = New-Object System.Collections.Generic.HashSet[int]
 
 if (Get-Command docker -ErrorAction SilentlyContinue) {
@@ -33,12 +32,6 @@ Get-CimInstance Win32_Process |
     } |
     ForEach-Object {
         [void]$processIds.Add([int]$_.ProcessId)
-    }
-
-Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
-    Where-Object { $ports -contains $_.LocalPort } |
-    ForEach-Object {
-        [void]$processIds.Add([int]$_.OwningProcess)
     }
 
 foreach ($processId in $processIds) {

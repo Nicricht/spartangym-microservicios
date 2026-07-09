@@ -71,7 +71,7 @@ public class DataLoader {
             ));
 
             HorarioClase horario1 = new HorarioClase();
-            horario1.setClaseId(spinning.getId());
+            horario1.setClase(spinning);
             horario1.setFecha(LocalDate.of(2026, 6, 10));
             horario1.setHoraInicio(LocalTime.of(18, 0));
             horario1.setHoraFin(LocalTime.of(19, 0));
@@ -79,7 +79,7 @@ public class DataLoader {
             horario1.setEstado("ACTIVO");
 
             HorarioClase horario2 = new HorarioClase();
-            horario2.setClaseId(yoga.getId());
+            horario2.setClase(yoga);
             horario2.setFecha(LocalDate.of(2026, 6, 10));
             horario2.setHoraInicio(LocalTime.of(10, 0));
             horario2.setHoraFin(LocalTime.of(11, 0));
@@ -87,7 +87,7 @@ public class DataLoader {
             horario2.setEstado("ACTIVO");
 
             HorarioClase horario3 = new HorarioClase();
-            horario3.setClaseId(boxeo.getId());
+            horario3.setClase(boxeo);
             horario3.setFecha(LocalDate.of(2026, 6, 11));
             horario3.setHoraInicio(LocalTime.of(20, 0));
             horario3.setHoraFin(LocalTime.of(21, 0));
@@ -95,7 +95,7 @@ public class DataLoader {
             horario3.setEstado("ACTIVO");
 
             HorarioClase horario4 = new HorarioClase();
-            horario4.setClaseId(funcional.getId());
+            horario4.setClase(funcional);
             horario4.setFecha(LocalDate.of(2026, 6, 11));
             horario4.setHoraInicio(LocalTime.of(17, 0));
             horario4.setHoraFin(LocalTime.of(18, 0));

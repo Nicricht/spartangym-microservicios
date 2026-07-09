@@ -9,6 +9,8 @@ import com.spartangym.resenas.dto.ResenaUpdateDTO;
 import com.spartangym.resenas.dto.UsuarioDTO;
 import com.spartangym.resenas.model.Resena;
 import com.spartangym.resenas.repository.ResenaRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -18,6 +20,8 @@ import java.util.Optional;
 
 @Service
 public class ResenaService {
+
+    private static final Logger log = LoggerFactory.getLogger(ResenaService.class);
 
     private final ResenaRepository repository;
     private final UsuariosClient usuariosClient;
@@ -121,6 +125,7 @@ public class ResenaService {
     }
 
     public ResenaDTO crear(ResenaCreateDTO dto) {
+        log.info("RESENA_CREATE_REQUEST usuarioId={} tipo={}", dto.getUsuarioId(), dto.getTipoResena());
         String tipo = dto.getTipoResena().toUpperCase();
 
         validarSocio(dto.getUsuarioId());
@@ -140,6 +145,7 @@ public class ResenaService {
 
         Resena guardada = repository.save(resena);
 
+        log.info("RESENA_CREATED resenaId={} usuarioId={}", guardada.getId(), guardada.getUsuarioId());
         return convertirADTO(guardada);
     }
 
@@ -285,6 +291,7 @@ public class ResenaService {
             return usuario;
 
         } catch (Exception ex) {
+            log.warn("RESENA_USUARIO_REMOTE_ERROR usuarioId={} message={}", usuarioId, ex.getMessage());
             throw new IllegalArgumentException("No se pudo consultar el usuario indicado");
         }
     }
@@ -298,6 +305,7 @@ public class ResenaService {
             }
 
         } catch (Exception ex) {
+            log.warn("RESENA_CLASE_REMOTE_ERROR claseId={} message={}", claseId, ex.getMessage());
             throw new IllegalArgumentException("No se pudo consultar la clase indicada");
         }
     }

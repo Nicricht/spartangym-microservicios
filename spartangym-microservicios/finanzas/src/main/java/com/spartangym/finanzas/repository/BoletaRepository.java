@@ -9,7 +9,7 @@ import java.util.Optional;
 @Repository
 public interface BoletaRepository extends JpaRepository<Boleta, Integer> {
 
-    Optional<Boleta> findByPagoId(Integer pagoId);
+    Optional<Boleta> findByPago_Id(Integer pagoId);
 
     Optional<Boleta> findByFolioIgnoreCase(String folio);
 }

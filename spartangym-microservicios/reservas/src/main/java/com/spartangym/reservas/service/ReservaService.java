@@ -145,7 +145,13 @@ public class ReservaService {
     }
 
     private void validarMembresia(Integer usuarioId) {
-        MembresiaVigenteDTO membresia = planesClient.buscarMembresiaVigente(usuarioId);
+        MembresiaVigenteDTO membresia;
+        try {
+            membresia = planesClient.buscarMembresiaVigente(usuarioId);
+        } catch (RuntimeException ex) {
+            log.warn("RESERVA_MEMBERSHIP_REMOTE_ERROR usuarioId={} message={}", usuarioId, ex.getMessage());
+            throw new IllegalArgumentException("No se pudo validar la membresía del usuario");
+        }
 
         if (membresia == null || membresia.getVigente() == null || !membresia.getVigente()) {
             log.warn("RESERVA_MEMBERSHIP_REJECTED usuarioId={}", usuarioId);
@@ -154,7 +160,13 @@ public class ReservaService {
     }
 
     private void validarDisponibilidadClase(Integer claseId) {
-        DisponibilidadClaseDTO disponibilidad = claseClient.obtenerDisponibilidad(claseId);
+        DisponibilidadClaseDTO disponibilidad;
+        try {
+            disponibilidad = claseClient.obtenerDisponibilidad(claseId);
+        } catch (RuntimeException ex) {
+            log.warn("RESERVA_CLASS_REMOTE_ERROR claseId={} message={}", claseId, ex.getMessage());
+            throw new IllegalArgumentException("No se pudo validar la disponibilidad de la clase");
+        }
 
         if (disponibilidad == null || disponibilidad.getDisponible() == null || !disponibilidad.getDisponible()) {
             log.warn("RESERVA_CLASS_REJECTED claseId={}", claseId);

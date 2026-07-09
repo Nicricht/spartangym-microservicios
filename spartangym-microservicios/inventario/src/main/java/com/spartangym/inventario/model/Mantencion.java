@@ -6,6 +6,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -27,8 +30,9 @@ public class Mantencion {
     private Integer id;
 
     @NotNull(message = "El equipo es obligatorio")
-    @Column(nullable = false)
-    private Integer equipoId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "equipo_id", nullable = false)
+    private Equipo equipo;
 
     @NotNull(message = "La fecha es obligatoria")
     @Column(nullable = false)

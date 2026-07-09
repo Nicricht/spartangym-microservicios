@@ -8,6 +8,8 @@ import com.spartangym.inventario.model.Equipo;
 import com.spartangym.inventario.model.Mantencion;
 import com.spartangym.inventario.repository.EquipoRepository;
 import com.spartangym.inventario.repository.MantencionRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -16,6 +18,8 @@ import java.util.Optional;
 
 @Service
 public class EquipoService {
+
+    private static final Logger log = LoggerFactory.getLogger(EquipoService.class);
 
     private final EquipoRepository equipoRepository;
     private final MantencionRepository mantencionRepository;
@@ -49,7 +53,9 @@ public class EquipoService {
         aplicarDatosEquipo(equipo, dto);
         equipo.setEstado("ACTIVO");
 
-        return convertirEquipoADTO(equipoRepository.save(equipo));
+        Equipo guardado = equipoRepository.save(equipo);
+        log.info("EQUIPO_CREATED equipoId={} nombre={}", guardado.getId(), guardado.getNombre());
+        return convertirEquipoADTO(guardado);
     }
 
     public Optional<EquipoDTO> actualizarEquipo(Integer id, EquipoCreateDTO dto) {
@@ -88,22 +94,25 @@ public class EquipoService {
     }
 
     public MantencionDTO crearMantencion(Integer equipoId, MantencionCreateDTO dto) {
-        if (!equipoRepository.existsById(equipoId)) {
+        Optional<Equipo> equipo = equipoRepository.findById(equipoId);
+        if (equipo.isEmpty()) {
             throw new IllegalArgumentException("El equipo indicado no existe");
         }
 
         Mantencion mantencion = new Mantencion();
-        mantencion.setEquipoId(equipoId);
+        mantencion.setEquipo(equipo.get());
         mantencion.setFecha(dto.getFecha());
         mantencion.setDescripcion(dto.getDescripcion());
         mantencion.setCosto(dto.getCosto());
         mantencion.setEstado("REGISTRADA");
 
-        return convertirMantencionADTO(mantencionRepository.save(mantencion));
+        Mantencion guardada = mantencionRepository.save(mantencion);
+        log.info("MANTENCION_CREATED mantencionId={} equipoId={}", guardada.getId(), equipoId);
+        return convertirMantencionADTO(guardada);
     }
 
     public List<MantencionDTO> listarMantencionesPorEquipo(Integer equipoId) {
-        return convertirMantenciones(mantencionRepository.findByEquipoId(equipoId));
+        return convertirMantenciones(mantencionRepository.findByEquipo_Id(equipoId));
     }
 
     public List<MantencionDTO> listarMantencionesPorEstado(String estado) {
@@ -149,7 +158,7 @@ public class EquipoService {
     private MantencionDTO convertirMantencionADTO(Mantencion mantencion) {
         return new MantencionDTO(
                 mantencion.getId(),
-                mantencion.getEquipoId(),
+                mantencion.getEquipo().getId(),
                 mantencion.getFecha(),
                 mantencion.getDescripcion(),
                 mantencion.getCosto(),

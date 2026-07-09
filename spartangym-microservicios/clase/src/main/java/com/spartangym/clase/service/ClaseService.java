@@ -9,6 +9,8 @@ import com.spartangym.clase.model.Clase;
 import com.spartangym.clase.model.HorarioClase;
 import com.spartangym.clase.repository.ClaseRepository;
 import com.spartangym.clase.repository.HorarioClaseRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -18,6 +20,8 @@ import java.util.Optional;
 
 @Service
 public class ClaseService {
+
+    private static final Logger log = LoggerFactory.getLogger(ClaseService.class);
 
     private final ClaseRepository claseRepository;
     private final HorarioClaseRepository horarioRepository;
@@ -85,6 +89,7 @@ public class ClaseService {
     }
 
     public ClaseDTO crearClase(ClaseCreateDTO dto) {
+        log.info("CLASE_CREATE_REQUEST nombre={} instructorId={}", dto.getNombre(), dto.getInstructorId());
         Optional<Clase> claseExistente = claseRepository.findByNombreIgnoreCase(dto.getNombre());
 
         if (claseExistente.isPresent()) {
@@ -102,6 +107,7 @@ public class ClaseService {
 
         Clase guardada = claseRepository.save(clase);
 
+        log.info("CLASE_CREATED claseId={} nombre={}", guardada.getId(), guardada.getNombre());
         return convertirClaseADTO(guardada);
     }
 
@@ -244,7 +250,7 @@ public class ClaseService {
         }
 
         HorarioClase horario = new HorarioClase();
-        horario.setClaseId(claseId);
+        horario.setClase(clase.get());
         horario.setFecha(dto.getFecha());
         horario.setHoraInicio(dto.getHoraInicio());
         horario.setHoraFin(dto.getHoraFin());
@@ -253,11 +259,12 @@ public class ClaseService {
 
         HorarioClase guardado = horarioRepository.save(horario);
 
+        log.info("CLASE_SCHEDULE_CREATED horarioId={} claseId={}", guardado.getId(), claseId);
         return convertirHorarioADTO(guardado);
     }
 
     public List<HorarioClaseDTO> listarHorariosPorClase(Integer claseId) {
-        List<HorarioClase> horarios = horarioRepository.findByClaseId(claseId);
+        List<HorarioClase> horarios = horarioRepository.findByClase_Id(claseId);
         List<HorarioClaseDTO> respuesta = new ArrayList<>();
 
         for (HorarioClase horario : horarios) {
@@ -295,7 +302,7 @@ public class ClaseService {
     private HorarioClaseDTO convertirHorarioADTO(HorarioClase horario) {
         HorarioClaseDTO dto = new HorarioClaseDTO();
         dto.setId(horario.getId());
-        dto.setClaseId(horario.getClaseId());
+        dto.setClaseId(horario.getClase().getId());
         dto.setFecha(horario.getFecha());
         dto.setHoraInicio(horario.getHoraInicio());
         dto.setHoraFin(horario.getHoraFin());

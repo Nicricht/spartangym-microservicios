@@ -9,7 +9,7 @@ import java.util.List;
 @Repository
 public interface RutinaEjercicioRepository extends JpaRepository<RutinaEjercicio, Integer> {
 
-    List<RutinaEjercicio> findByRutinaId(Integer rutinaId);
+    List<RutinaEjercicio> findByRutina_Id(Integer rutinaId);
 
-    List<RutinaEjercicio> findByEjercicioId(Integer ejercicioId);
+    List<RutinaEjercicio> findByEjercicio_Id(Integer ejercicioId);
 }

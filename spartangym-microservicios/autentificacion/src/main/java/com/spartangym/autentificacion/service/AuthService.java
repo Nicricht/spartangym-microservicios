@@ -7,6 +7,8 @@ import com.spartangym.autentificacion.dto.UsuarioDTO;
 import com.spartangym.autentificacion.model.Rol;
 import com.spartangym.autentificacion.model.Usuario;
 import com.spartangym.autentificacion.repository.UsuarioRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +17,8 @@ import java.util.UUID;
 
 @Service
 public class AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
@@ -28,6 +32,7 @@ public class AuthService {
     }
 
     public UsuarioDTO registrar(RegisterDTO dto) {
+        log.info("AUTH_REGISTER_REQUEST email={}", dto.getEmail());
         if (usuarioRepository.existsByEmailIgnoreCase(dto.getEmail())) {
             throw new IllegalArgumentException("El email ya está registrado");
         }
@@ -48,10 +53,12 @@ public class AuthService {
 
         Usuario guardado = usuarioRepository.save(usuario);
 
+        log.info("AUTH_USER_REGISTERED usuarioId={} email={}", guardado.getId(), guardado.getEmail());
         return convertirADTO(guardado);
     }
 
     public LoginResponseDTO login(LoginDTO dto) {
+        log.info("AUTH_LOGIN_REQUEST email={}", dto.getEmail());
         Usuario usuario = usuarioRepository.findByEmailIgnoreCase(dto.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("Email o contraseña incorrectos"));
 
@@ -68,6 +75,7 @@ public class AuthService {
             throw new IllegalArgumentException("Email o contraseña incorrectos");
         }
 
+        log.info("AUTH_LOGIN_SUCCESS usuarioId={}", usuario.getId());
         String token = generarTokenTemporal();
 
         return new LoginResponseDTO(

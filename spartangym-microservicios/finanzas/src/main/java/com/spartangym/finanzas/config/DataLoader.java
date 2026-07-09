@@ -55,19 +55,19 @@ public class DataLoader {
                 Pago pagoGuardado3 = pagoRepository.save(pago3);
 
                 Boleta boleta1 = new Boleta();
-                boleta1.setPagoId(pagoGuardado1.getId());
+                boleta1.setPago(pagoGuardado1);
                 boleta1.setFolio("BOL-000001");
                 boleta1.setTotal(pagoGuardado1.getMonto());
                 boleta1.setFechaEmision(LocalDateTime.now().minusDays(5));
 
                 Boleta boleta2 = new Boleta();
-                boleta2.setPagoId(pagoGuardado2.getId());
+                boleta2.setPago(pagoGuardado2);
                 boleta2.setFolio("BOL-000002");
                 boleta2.setTotal(pagoGuardado2.getMonto());
                 boleta2.setFechaEmision(LocalDateTime.now().minusDays(3));
 
                 Boleta boleta3 = new Boleta();
-                boleta3.setPagoId(pagoGuardado3.getId());
+                boleta3.setPago(pagoGuardado3);
                 boleta3.setFolio("BOL-000003");
                 boleta3.setTotal(pagoGuardado3.getMonto());
                 boleta3.setFechaEmision(LocalDateTime.now().minusDays(1));

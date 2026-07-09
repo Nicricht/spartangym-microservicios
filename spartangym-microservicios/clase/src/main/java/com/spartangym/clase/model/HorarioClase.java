@@ -22,8 +22,9 @@ public class HorarioClase {
     private Integer id;
 
     @NotNull(message = "La clase es obligatoria")
-    @Column(nullable = false)
-    private Integer claseId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "clase_id", nullable = false)
+    private Clase clase;
 
     @NotNull(message = "La fecha es obligatoria")
     @Column(nullable = false)

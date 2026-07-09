@@ -20,12 +20,14 @@ public class RutinaEjercicio {
     private Integer id;
 
     @NotNull(message = "La rutina es obligatoria")
-    @Column(nullable = false)
-    private Integer rutinaId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "rutina_id", nullable = false)
+    private Rutina rutina;
 
     @NotNull(message = "El ejercicio es obligatorio")
-    @Column(nullable = false)
-    private Integer ejercicioId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "ejercicio_id", nullable = false)
+    private Ejercicio ejercicio;
 
     @NotNull(message = "Las series son obligatorias")
     @Positive(message = "Las series deben ser mayor que cero")

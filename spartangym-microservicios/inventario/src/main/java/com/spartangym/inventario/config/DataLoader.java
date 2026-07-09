@@ -143,7 +143,7 @@ public class DataLoader {
 
                 if (caminadora != null) {
                     Mantencion m1 = new Mantencion();
-                    m1.setEquipoId(caminadora.getId());
+                    m1.setEquipo(caminadora);
                     m1.setFecha(LocalDate.of(2026, 6, 10));
                     m1.setDescripcion("Revisión de motor y calibración de velocidad.");
                     m1.setCosto(45000.0);
@@ -154,7 +154,7 @@ public class DataLoader {
 
                 if (maquinaPoleas != null) {
                     Mantencion m2 = new Mantencion();
-                    m2.setEquipoId(maquinaPoleas.getId());
+                    m2.setEquipo(maquinaPoleas);
                     m2.setFecha(LocalDate.of(2026, 6, 12));
                     m2.setDescripcion("Cambio de cable principal por desgaste.");
                     m2.setCosto(35000.0);
@@ -165,7 +165,7 @@ public class DataLoader {
 
                 if (pressBanca != null) {
                     Mantencion m3 = new Mantencion();
-                    m3.setEquipoId(pressBanca.getId());
+                    m3.setEquipo(pressBanca);
                     m3.setFecha(LocalDate.of(2026, 6, 15));
                     m3.setDescripcion("Ajuste preventivo de pernos y revisión del respaldo.");
                     m3.setCosto(15000.0);

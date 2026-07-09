@@ -11,7 +11,7 @@ public interface AsignacionRutinaRepository extends JpaRepository<AsignacionRuti
 
     List<AsignacionRutina> findByUsuarioId(Integer usuarioId);
 
-    List<AsignacionRutina> findByRutinaId(Integer rutinaId);
+    List<AsignacionRutina> findByRutina_Id(Integer rutinaId);
 
     List<AsignacionRutina> findByEstadoIgnoreCase(String estado);
 

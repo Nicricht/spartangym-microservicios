@@ -22,8 +22,9 @@ public class Boleta {
     private Integer id;
 
     @NotNull(message = "El pago es obligatorio")
-    @Column(nullable = false)
-    private Integer pagoId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "pago_id", nullable = false)
+    private Pago pago;
 
     @NotBlank(message = "El folio es obligatorio")
     @Column(nullable = false, unique = true)

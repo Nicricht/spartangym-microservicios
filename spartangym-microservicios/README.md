@@ -1,14 +1,19 @@
 # SpartanGym Microservicios
 
-Sistema backend distribuido para la gestion de un gimnasio, construido con Java 21, Spring Boot, Spring Cloud, MySQL, Docker, Eureka, API Gateway, Swagger/OpenAPI, JUnit y Mockito.
+Sistema backend distribuido para la gestion de un gimnasio. El proyecto esta construido con Java 21, Spring Boot, Spring Cloud, MySQL, Docker, Eureka, API Gateway, Swagger/OpenAPI, JUnit y Mockito.
 
-## Integrantes
+## Autor
 
-Nicolás Vega
+Nicolas Vega
 
-## Descripcion General
+## Descripcion general
 
-SpartanGym esta organizado como una arquitectura de microservicios. Cada servicio resuelve una responsabilidad del negocio y expone endpoints REST. El acceso externo se centraliza mediante `api-gateway`, mientras que `eureka-server` permite registrar y descubrir los microservicios por nombre.
+SpartanGym esta organizado como una arquitectura de microservicios. Cada microservicio resuelve una parte del negocio y expone endpoints REST. El acceso externo se centraliza mediante `api-gateway`, mientras que `eureka-server` permite registrar y descubrir servicios por nombre.
+
+El proyecto puede ejecutarse de dos formas:
+
+- Con Docker Compose y MySQL, recomendado para la entrega.
+- En modo local con H2, util si Docker no esta disponible en el computador.
 
 ## Arquitectura
 
@@ -25,7 +30,7 @@ Eureka Server :8761
 Microservicios :8080 - :8089
         |
         v
-MySQL :3306
+MySQL :3306 o H2 en modo local
 ```
 
 ## Microservicios
@@ -34,7 +39,7 @@ MySQL :3306
 |---|---:|---|---|
 | `eureka-server` | 8761 | Registro y descubrimiento de servicios | No usa |
 | `api-gateway` | 8090 | Entrada central, rutas y Swagger centralizado | No usa |
-| `autentificacion` | 8080 | Usuarios, autenticacion y roles | `db_spartangym_auth` |
+| `autentificacion` | 8080 | Usuarios, login y roles | `db_spartangym_auth` |
 | `clase` | 8081 | Clases, horarios y disponibilidad | `db_spartangym_clase` |
 | `inventario` | 8082 | Productos, equipos y mantenciones | `db_spartangym_inventario` |
 | `finanzas` | 8083 | Pagos, deudas y boletas | `db_spartangym_finanzas` |
@@ -45,20 +50,21 @@ MySQL :3306
 | `notificaciones` | 8088 | Creacion y consulta de notificaciones | `db_spartangym_notificaciones` |
 | `resenas` | 8089 | Resenas de usuarios sobre clases | `db_spartangym_resenas` |
 
-## Patron CSR
+## Estructura por microservicio
 
-Cada microservicio de negocio mantiene una estructura explicable:
+Cada microservicio de negocio sigue el patron CSR:
 
-- `controller`: expone endpoints REST.
-- `service`: contiene reglas de negocio y validaciones funcionales.
+- `controller`: expone endpoints REST y codigos HTTP.
+- `service`: contiene reglas de negocio, validaciones y comunicacion remota.
 - `repository`: acceso a datos con Spring Data JPA.
-- `model`: entidades JPA.
-- `dto`: objetos para entrada y salida de datos.
+- `model`: entidades JPA y relaciones internas del servicio.
+- `dto`: objetos de entrada y salida.
 - `exception`: manejo controlado de errores.
+- `config`: datos iniciales y configuraciones del servicio.
 
-## Comunicacion REST Entre Microservicios
+## Comunicacion entre microservicios
 
-La comunicacion interna usa Spring Cloud OpenFeign y Eureka. En vez de llamar a puertos fijos como `localhost:8084`, los servicios llaman por nombre registrado:
+La comunicacion interna usa Spring Cloud OpenFeign y Eureka. Los servicios no dependen de puertos fijos, sino de nombres registrados:
 
 ```java
 @FeignClient(name = "spartan-planes")
@@ -69,7 +75,7 @@ public interface PlanesClient {
 }
 ```
 
-Ejemplos de comunicacion:
+Flujos principales:
 
 | Origen | Destino | Motivo |
 |---|---|---|
@@ -77,23 +83,37 @@ Ejemplos de comunicacion:
 | `asistencia` | `reservas` | Validar reservas asociadas |
 | `reservas` | `planes` | Validar membresia antes de reservar |
 | `reservas` | `clase` | Consultar disponibilidad de clase |
-| `reservas` | `notificaciones` | Crear aviso al reservar |
-| `finanzas` | `planes` | Consultar plan/membresia |
-| `finanzas` | `notificaciones` | Notificar pagos o deuda |
-| `rutinas` | `autentificacion` | Validar usuario |
-| `rutinas` | `notificaciones` | Notificar asignacion |
+| `reservas` | `notificaciones` | Crear aviso de reserva |
+| `finanzas` | `planes` | Consultar plan y crear membresia |
+| `finanzas` | `notificaciones` | Notificar pagos |
+| `rutinas` | `autentificacion` | Validar usuario/rol |
+| `rutinas` | `notificaciones` | Notificar asignacion de rutina |
 | `resenas` | `autentificacion` | Validar usuario |
 | `resenas` | `clase` | Validar clase evaluada |
 
+Las llamadas Feign tienen tiempos de espera configurados para evitar que un servicio quede bloqueado si otro no responde.
+
+## Relaciones de datos
+
+Cada microservicio mantiene su propio modelo de datos. Las relaciones internas usan JPA:
+
+- `clase`: `HorarioClase` pertenece a `Clase`.
+- `inventario`: `Mantencion` pertenece a `Equipo`.
+- `planes`: `Membresia` pertenece a `Plan`.
+- `finanzas`: `Boleta` pertenece a `Pago`.
+- `rutinas`: `RutinaEjercicio` relaciona `Rutina` y `Ejercicio`; `AsignacionRutina` pertenece a `Rutina`.
+
+Entre microservicios se guardan identificadores simples, por ejemplo `usuarioId`, `claseId` o `planId`. Esto mantiene separados los limites de cada servicio.
+
 ## Eureka
 
-Eureka se ejecuta en:
+Eureka se abre en:
 
 ```text
 http://localhost:8761
 ```
 
-Los microservicios se registran con `spring.application.name`, por ejemplo:
+Cada servicio se registra con `spring.application.name`:
 
 ```yaml
 spring:
@@ -123,7 +143,7 @@ Ejemplo de ruta:
     - Path=/api/v1/planes/**,/api/v1/membresias/**
 ```
 
-`lb://` indica que el Gateway busca el servicio en Eureka y balancea hacia la instancia disponible.
+`lb://` indica que el Gateway busca el servicio en Eureka y redirige la solicitud hacia la instancia disponible.
 
 ## Swagger / OpenAPI
 
@@ -155,71 +175,33 @@ http://localhost:8084/swagger-ui/index.html
 http://localhost:8084/v3/api-docs
 ```
 
-Cambiar `8084` por el puerto del servicio que se quiera revisar.
+Se debe cambiar `8084` por el puerto del microservicio que se quiera revisar.
 
-## Ejecucion Recomendada
+## Ejecucion recomendada
 
-La forma mas simple para una demostracion es ejecutar el script principal:
-
-```powershell
-.\scripts\start-spartangym.ps1
-```
-
-El script intenta iniciar primero con Docker Compose. Si Docker no esta disponible, usa el modo local con H2, que no requiere MySQL instalado.
-
-Si Windows bloquea scripts PowerShell, ejecutar:
+Desde la carpeta del proyecto:
 
 ```powershell
 .\start-spartangym.cmd
 ```
 
+El script intenta levantar primero con Docker Compose. Si Docker no esta disponible, usa el modo local con H2.
+
 Verificar que todo responde:
-
-```powershell
-.\scripts\verify-spartangym.ps1
-```
-
-Alternativa sin bloqueo de politicas:
 
 ```powershell
 .\verify-spartangym.cmd
 ```
 
-Detener todo:
-
-```powershell
-.\scripts\stop-all.ps1
-```
-
-Alternativa sin bloqueo de politicas:
+Detener servicios:
 
 ```powershell
 .\stop-spartangym.cmd
 ```
 
-## Ejecucion Local Sin Docker
+El script de inicio revisa si los puertos del proyecto estan ocupados. Si hay conflicto, muestra que proceso esta usando el puerto para poder cerrarlo manualmente sin detener procesos ajenos.
 
-Requisitos:
-
-- JDK 21
-- Maven
-- No requiere MySQL si se usa el perfil `local`
-
-Ejecutar todos los servicios en Windows:
-
-```powershell
-.\scripts\run-all.ps1
-```
-
-Ese script ejecuta los microservicios con `SPRING_PROFILES_ACTIVE=local` y cada servicio usa una base H2 en memoria.
-
-Detener servicios locales:
-
-```powershell
-.\scripts\stop-all.ps1
-```
-
-## Ejecucion Con Docker Compose
+## Ejecucion con Docker Compose
 
 Levantar todo:
 
@@ -245,19 +227,40 @@ Detener:
 docker compose down
 ```
 
+## Ejecucion local sin Docker
+
+Requisitos:
+
+- JDK 21
+- Maven
+
+No requiere MySQL si se usa el perfil `local`, porque cada microservicio utiliza H2 en memoria.
+
+Ejecutar:
+
+```powershell
+.\scripts\start-spartangym.ps1 -Local
+```
+
+Detener:
+
+```powershell
+.\scripts\stop-all.ps1
+```
+
 ## Pruebas
 
-Ejecutar pruebas por microservicio:
+Ejecutar pruebas de un microservicio:
 
 ```powershell
 cd planes
 mvn test
 ```
 
-Ejecutar todos los microservicios desde la carpeta padre:
+Ejecutar pruebas de todos los microservicios de negocio:
 
 ```powershell
-$services = @('eureka-server','api-gateway','autentificacion','clase','inventario','finanzas','planes','rutinas','asistencia','reservas','notificaciones','resenas')
+$services = @('autentificacion','clase','inventario','finanzas','planes','rutinas','asistencia','reservas','notificaciones','resenas')
 foreach ($s in $services) {
   Push-Location $s
   mvn test
@@ -265,7 +268,24 @@ foreach ($s in $services) {
 }
 ```
 
-## Endpoints Principales
+La capa `service` tiene pruebas unitarias con JUnit y Mockito para reglas de negocio, casos correctos, errores esperados y comunicacion remota simulada.
+
+Cobertura de la capa `service` medida como evidencia interna:
+
+| Servicio | Cobertura lineal de `service` |
+|---|---:|
+| autentificacion | 94.44% |
+| clase | 96.18% |
+| inventario | 98.46% |
+| finanzas | 94.94% |
+| planes | 96.10% |
+| rutinas | 93.93% |
+| asistencia | 91.57% |
+| reservas | 92.39% |
+| notificaciones | 100.00% |
+| resenas | 84.76% |
+
+## Endpoints principales
 
 | Area | Endpoint base |
 |---|---|
@@ -286,19 +306,17 @@ foreach ($s in $services) {
 | Notificaciones | `/api/v1/notificaciones` |
 | Resenas | `/api/v1/resenas` |
 
-## Evidencia Esperada Para Entrega
+## Evidencia sugerida para la defensa
 
 - Captura de `docker compose ps`.
 - Captura de Eureka con servicios registrados.
 - Captura de Swagger centralizado.
-- Captura de al menos un endpoint probado.
+- Captura de un endpoint probado desde Swagger o Postman.
 - Captura de `mvn test` pasando.
-- Captura de historial de commits por integrante.
+- Captura del historial de commits.
 - Enlace del repositorio GitHub.
 
-## GitHub
-
-Repositorio:
+## Repositorio
 
 ```text
 https://github.com/Nicricht/spartangym-microservicios
@@ -309,4 +327,3 @@ Rama preparada:
 ```text
 proyecto-final-entrega
 ```
-

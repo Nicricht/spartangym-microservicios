@@ -11,6 +11,8 @@ import com.spartangym.rutinas.repository.AsignacionRutinaRepository;
 import com.spartangym.rutinas.repository.EjercicioRepository;
 import com.spartangym.rutinas.repository.RutinaEjercicioRepository;
 import com.spartangym.rutinas.repository.RutinaRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -20,6 +22,8 @@ import java.util.Optional;
 
 @Service
 public class RutinaService {
+
+    private static final Logger log = LoggerFactory.getLogger(RutinaService.class);
 
     private final RutinaRepository rutinaRepository;
     private final EjercicioRepository ejercicioRepository;
@@ -99,6 +103,7 @@ public class RutinaService {
     }
 
     public RutinaDTO crearRutina(RutinaCreateDTO dto) {
+        log.info("RUTINA_CREATE_REQUEST entrenadorId={} nombre={}", dto.getEntrenadorId(), dto.getNombre());
         validarProfesor(dto.getEntrenadorId());
 
         Rutina rutina = new Rutina();
@@ -110,6 +115,7 @@ public class RutinaService {
 
         Rutina guardada = rutinaRepository.save(rutina);
 
+        log.info("RUTINA_CREATED rutinaId={} entrenadorId={}", guardada.getId(), guardada.getEntrenadorId());
         return convertirRutinaADTO(guardada);
     }
 
@@ -290,8 +296,8 @@ public class RutinaService {
         }
 
         RutinaEjercicio rutinaEjercicio = new RutinaEjercicio();
-        rutinaEjercicio.setRutinaId(rutinaId);
-        rutinaEjercicio.setEjercicioId(dto.getEjercicioId());
+        rutinaEjercicio.setRutina(rutina.get());
+        rutinaEjercicio.setEjercicio(ejercicio.get());
         rutinaEjercicio.setSeries(dto.getSeries());
         rutinaEjercicio.setRepeticiones(dto.getRepeticiones());
         rutinaEjercicio.setDescansoSegundos(dto.getDescansoSegundos());
@@ -302,7 +308,7 @@ public class RutinaService {
     }
 
     public List<RutinaEjercicioDTO> listarEjerciciosDeRutina(Integer rutinaId) {
-        List<RutinaEjercicio> detalles = rutinaEjercicioRepository.findByRutinaId(rutinaId);
+        List<RutinaEjercicio> detalles = rutinaEjercicioRepository.findByRutina_Id(rutinaId);
         List<RutinaEjercicioDTO> respuesta = new ArrayList<>();
 
         for (RutinaEjercicio detalle : detalles) {
@@ -339,12 +345,13 @@ public class RutinaService {
         validarSocio(dto.getUsuarioId());
 
         AsignacionRutina asignacion = new AsignacionRutina();
-        asignacion.setRutinaId(rutinaId);
+        asignacion.setRutina(rutina);
         asignacion.setUsuarioId(dto.getUsuarioId());
         asignacion.setFechaAsignacion(LocalDate.now());
         asignacion.setEstado("ACTIVA");
 
         AsignacionRutina guardada = asignacionRutinaRepository.save(asignacion);
+        log.info("RUTINA_ASSIGNED asignacionId={} usuarioId={} rutinaId={}", guardada.getId(), guardada.getUsuarioId(), rutina.getId());
 
         enviarNotificacion(
                 dto.getUsuarioId(),
@@ -430,6 +437,7 @@ public class RutinaService {
             return usuario;
 
         } catch (Exception ex) {
+            log.warn("USUARIO_REMOTE_ERROR usuarioId={} message={}", usuarioId, ex.getMessage());
             throw new IllegalArgumentException("No se pudo consultar el usuario indicado");
         }
     }
@@ -446,7 +454,7 @@ public class RutinaService {
             notificacionesClient.crear(dto);
 
         } catch (Exception ex) {
-            System.out.println("No se pudo enviar la notificación: " + ex.getMessage());
+            log.warn("RUTINA_NOTIFICATION_REMOTE_ERROR usuarioId={} message={}", usuarioId, ex.getMessage());
         }
     }
 
@@ -476,8 +484,8 @@ public class RutinaService {
     private RutinaEjercicioDTO convertirRutinaEjercicioADTO(RutinaEjercicio detalle) {
         RutinaEjercicioDTO dto = new RutinaEjercicioDTO();
         dto.setId(detalle.getId());
-        dto.setRutinaId(detalle.getRutinaId());
-        dto.setEjercicioId(detalle.getEjercicioId());
+        dto.setRutinaId(detalle.getRutina().getId());
+        dto.setEjercicioId(detalle.getEjercicio().getId());
         dto.setSeries(detalle.getSeries());
         dto.setRepeticiones(detalle.getRepeticiones());
         dto.setDescansoSegundos(detalle.getDescansoSegundos());
@@ -488,7 +496,7 @@ public class RutinaService {
     private AsignacionRutinaDTO convertirAsignacionADTO(AsignacionRutina asignacion) {
         AsignacionRutinaDTO dto = new AsignacionRutinaDTO();
         dto.setId(asignacion.getId());
-        dto.setRutinaId(asignacion.getRutinaId());
+        dto.setRutinaId(asignacion.getRutina().getId());
         dto.setUsuarioId(asignacion.getUsuarioId());
         dto.setFechaAsignacion(asignacion.getFechaAsignacion());
         dto.setEstado(asignacion.getEstado());

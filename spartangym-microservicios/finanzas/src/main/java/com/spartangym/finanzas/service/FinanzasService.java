@@ -9,6 +9,8 @@ import com.spartangym.finanzas.model.Pago;
 import com.spartangym.finanzas.repository.BoletaRepository;
 import com.spartangym.finanzas.repository.DeudaRepository;
 import com.spartangym.finanzas.repository.PagoRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -19,6 +21,8 @@ import java.util.Optional;
 
 @Service
 public class FinanzasService {
+
+    private static final Logger log = LoggerFactory.getLogger(FinanzasService.class);
 
     private final PagoRepository pagoRepository;
     private final BoletaRepository boletaRepository;
@@ -84,6 +88,7 @@ public class FinanzasService {
     }
 
     public PagoDTO registrarPago(PagoCreateDTO dto) {
+        log.info("PAGO_CREATE_REQUEST usuarioId={} planId={}", dto.getUsuarioId(), dto.getPlanId());
         PlanDTO plan = consultarPlan(dto.getPlanId());
 
         if (!"ACTIVO".equalsIgnoreCase(plan.getEstado())) {
@@ -104,6 +109,7 @@ public class FinanzasService {
         crearMembresia(guardado);
         enviarNotificacionPago(guardado, plan);
 
+        log.info("PAGO_CREATED pagoId={} usuarioId={} monto={}", guardado.getId(), guardado.getUsuarioId(), guardado.getMonto());
         return convertirPagoADTO(guardado);
     }
 
@@ -124,6 +130,7 @@ public class FinanzasService {
 
         Pago actualizado = pagoRepository.save(pago);
 
+        log.info("PAGO_CANCELLED pagoId={}", actualizado.getId());
         return Optional.of(convertirPagoADTO(actualizado));
     }
 
@@ -149,7 +156,7 @@ public class FinanzasService {
     }
 
     public Optional<BoletaDTO> buscarBoletaPorPago(Integer pagoId) {
-        Optional<Boleta> boleta = boletaRepository.findByPagoId(pagoId);
+        Optional<Boleta> boleta = boletaRepository.findByPago_Id(pagoId);
 
         if (boleta.isEmpty()) {
             return Optional.empty();
@@ -222,6 +229,7 @@ public class FinanzasService {
 
         Deuda guardada = deudaRepository.save(deuda);
 
+        log.info("DEUDA_CREATED deudaId={} usuarioId={}", guardada.getId(), guardada.getUsuarioId());
         return convertirDeudaADTO(guardada);
     }
 
@@ -242,6 +250,7 @@ public class FinanzasService {
 
         Deuda actualizada = deudaRepository.save(deuda);
 
+        log.info("DEUDA_PAID deudaId={}", actualizada.getId());
         return Optional.of(convertirDeudaADTO(actualizada));
     }
 
@@ -267,6 +276,7 @@ public class FinanzasService {
             return plan;
 
         } catch (Exception ex) {
+            log.warn("PLAN_REMOTE_ERROR planId={} message={}", planId, ex.getMessage());
             throw new IllegalArgumentException("No se pudo consultar el plan indicado");
         }
     }
@@ -282,13 +292,13 @@ public class FinanzasService {
             planesClient.crearMembresia(dto);
 
         } catch (Exception ex) {
-            System.out.println("El pago fue registrado, pero no se pudo crear la membresía: " + ex.getMessage());
+            log.warn("MEMBERSHIP_REMOTE_ERROR pagoId={} message={}", pago.getId(), ex.getMessage());
         }
     }
 
     private void crearBoleta(Pago pago) {
         Boleta boleta = new Boleta();
-        boleta.setPagoId(pago.getId());
+        boleta.setPago(pago);
         boleta.setFolio("BOL-" + pago.getId() + "-" + System.currentTimeMillis());
         boleta.setTotal(pago.getMonto());
         boleta.setFechaEmision(LocalDateTime.now());
@@ -308,7 +318,7 @@ public class FinanzasService {
             notificacionesClient.crear(dto);
 
         } catch (Exception ex) {
-            System.out.println("No se pudo enviar la notificación de pago: " + ex.getMessage());
+            log.warn("PAYMENT_NOTIFICATION_REMOTE_ERROR pagoId={} message={}", pago.getId(), ex.getMessage());
         }
     }
 
@@ -328,7 +338,7 @@ public class FinanzasService {
     private BoletaDTO convertirBoletaADTO(Boleta boleta) {
         BoletaDTO dto = new BoletaDTO();
         dto.setId(boleta.getId());
-        dto.setPagoId(boleta.getPagoId());
+        dto.setPagoId(boleta.getPago().getId());
         dto.setFolio(boleta.getFolio());
         dto.setTotal(boleta.getTotal());
         dto.setFechaEmision(boleta.getFechaEmision());

@@ -4,6 +4,8 @@ import com.spartangym.notificaciones.dto.NotificacionCreateDTO;
 import com.spartangym.notificaciones.dto.NotificacionDTO;
 import com.spartangym.notificaciones.model.Notificacion;
 import com.spartangym.notificaciones.repository.NotificacionRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -13,6 +15,8 @@ import java.util.Optional;
 
 @Service
 public class NotificacionService {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificacionService.class);
 
     private final NotificacionRepository repository;
 
@@ -61,6 +65,7 @@ public class NotificacionService {
         notificacion.setFechaLectura(null);
 
         Notificacion guardada = repository.save(notificacion);
+        log.info("NOTIFICACION_CREATED notificacionId={} usuarioId={} canal={}", guardada.getId(), guardada.getUsuarioId(), guardada.getCanal());
         return convertirADTO(guardada);
     }
 

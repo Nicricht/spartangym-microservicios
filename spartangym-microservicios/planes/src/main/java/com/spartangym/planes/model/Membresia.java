@@ -24,8 +24,9 @@ public class Membresia {
     private Integer usuarioId;
 
     @NotNull(message = "El plan es obligatorio")
-    @Column(nullable = false)
-    private Integer planId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "plan_id", nullable = false)
+    private Plan plan;
 
     @NotNull(message = "La fecha de inicio es obligatoria")
     @Column(nullable = false)

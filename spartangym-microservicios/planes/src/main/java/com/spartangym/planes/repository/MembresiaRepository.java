@@ -11,7 +11,7 @@ public interface MembresiaRepository extends JpaRepository<Membresia, Integer> {
 
     List<Membresia> findByUsuarioId(Integer usuarioId);
 
-    List<Membresia> findByPlanId(Integer planId);
+    List<Membresia> findByPlan_Id(Integer planId);
 
     List<Membresia> findByUsuarioIdAndEstadoIgnoreCase(Integer usuarioId, String estado);
 

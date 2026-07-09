@@ -9,6 +9,8 @@ import com.spartangym.planes.model.Membresia;
 import com.spartangym.planes.model.Plan;
 import com.spartangym.planes.repository.MembresiaRepository;
 import com.spartangym.planes.repository.PlanRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -18,6 +20,8 @@ import java.util.Optional;
 
 @Service
 public class PlanService {
+
+    private static final Logger log = LoggerFactory.getLogger(PlanService.class);
 
     private final PlanRepository planRepository;
     private final MembresiaRepository membresiaRepository;
@@ -78,6 +82,7 @@ public class PlanService {
 
         Plan guardado = planRepository.save(plan);
 
+        log.info("PLAN_CREATED planId={} nombre={}", guardado.getId(), guardado.getNombre());
         return convertirPlanADTO(guardado);
     }
 
@@ -176,13 +181,14 @@ public class PlanService {
 
         Membresia membresia = new Membresia();
         membresia.setUsuarioId(dto.getUsuarioId());
-        membresia.setPlanId(dto.getPlanId());
+        membresia.setPlan(plan);
         membresia.setFechaInicio(dto.getFechaInicio());
         membresia.setFechaFin(dto.getFechaInicio().plusDays(plan.getDuracionDias()));
         membresia.setEstado("ACTIVA");
 
         Membresia guardada = membresiaRepository.save(membresia);
 
+        log.info("MEMBRESIA_CREATED membresiaId={} usuarioId={} planId={}", guardada.getId(), guardada.getUsuarioId(), plan.getId());
         return convertirMembresiaADTO(guardada);
     }
 
@@ -198,7 +204,7 @@ public class PlanService {
     }
 
     public List<MembresiaDTO> buscarMembresiasPorPlan(Integer planId) {
-        List<Membresia> membresias = membresiaRepository.findByPlanId(planId);
+        List<Membresia> membresias = membresiaRepository.findByPlan_Id(planId);
         List<MembresiaDTO> respuesta = new ArrayList<>();
 
         for (Membresia membresia : membresias) {
@@ -223,15 +229,11 @@ public class PlanService {
                 MembresiaVigenteDTO dto = new MembresiaVigenteDTO();
                 dto.setUsuarioId(usuarioId);
                 dto.setVigente(true);
-                dto.setPlanId(membresia.getPlanId());
+                dto.setPlanId(membresia.getPlan().getId());
                 dto.setFechaInicio(membresia.getFechaInicio());
                 dto.setFechaFin(membresia.getFechaFin());
 
-                Optional<Plan> plan = planRepository.findById(membresia.getPlanId());
-
-                if (plan.isPresent()) {
-                    dto.setNombrePlan(plan.get().getNombre());
-                }
+                dto.setNombrePlan(membresia.getPlan().getNombre());
 
                 return dto;
             }
@@ -294,7 +296,7 @@ public class PlanService {
         MembresiaDTO dto = new MembresiaDTO();
         dto.setId(membresia.getId());
         dto.setUsuarioId(membresia.getUsuarioId());
-        dto.setPlanId(membresia.getPlanId());
+        dto.setPlanId(membresia.getPlan().getId());
         dto.setFechaInicio(membresia.getFechaInicio());
         dto.setFechaFin(membresia.getFechaFin());
         dto.setEstado(membresia.getEstado());

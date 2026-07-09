@@ -1,11 +1,13 @@
 package com.spartangym.clase.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
 @Data
+@Schema(description = "Datos para crear una clase", example = "{\"nombre\":\"Spinning\",\"descripcion\":\"Clase cardiovascular\",\"categoria\":\"CARDIO\",\"instructorId\":2,\"capacidadMaxima\":20}")
 public class ClaseCreateDTO {
 
     @NotBlank(message = "El nombre de la clase es obligatorio")

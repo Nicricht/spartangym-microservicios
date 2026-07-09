@@ -4,6 +4,8 @@ import com.spartangym.inventario.dto.ProductoCreateDTO;
 import com.spartangym.inventario.dto.ProductoDTO;
 import com.spartangym.inventario.model.Producto;
 import com.spartangym.inventario.repository.ProductoRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -12,6 +14,8 @@ import java.util.Optional;
 
 @Service
 public class ProductoService {
+
+    private static final Logger log = LoggerFactory.getLogger(ProductoService.class);
 
     private final ProductoRepository repository;
 
@@ -53,7 +57,9 @@ public class ProductoService {
         aplicarDatos(producto, dto);
         producto.setEstado("ACTIVO");
 
-        return convertirADTO(repository.save(producto));
+        Producto guardado = repository.save(producto);
+        log.info("PRODUCTO_CREATED productoId={} nombre={}", guardado.getId(), guardado.getNombre());
+        return convertirADTO(guardado);
     }
 
     public Optional<ProductoDTO> actualizar(Integer id, ProductoCreateDTO dto) {

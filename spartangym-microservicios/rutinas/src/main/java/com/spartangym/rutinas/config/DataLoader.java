@@ -164,80 +164,80 @@ public class DataLoader {
              */
 
             RutinaEjercicio detalle1 = new RutinaEjercicio();
-            detalle1.setRutinaId(rutinaHipertrofia.getId());
-            detalle1.setEjercicioId(pressBanca.getId());
+            detalle1.setRutina(rutinaHipertrofia);
+            detalle1.setEjercicio(pressBanca);
             detalle1.setSeries(4);
             detalle1.setRepeticiones(10);
             detalle1.setDescansoSegundos(90);
             rutinaEjercicioRepository.save(detalle1);
 
             RutinaEjercicio detalle2 = new RutinaEjercicio();
-            detalle2.setRutinaId(rutinaHipertrofia.getId());
-            detalle2.setEjercicioId(remoBarra.getId());
+            detalle2.setRutina(rutinaHipertrofia);
+            detalle2.setEjercicio(remoBarra);
             detalle2.setSeries(4);
             detalle2.setRepeticiones(12);
             detalle2.setDescansoSegundos(90);
             rutinaEjercicioRepository.save(detalle2);
 
             RutinaEjercicio detalle3 = new RutinaEjercicio();
-            detalle3.setRutinaId(rutinaFullBody.getId());
-            detalle3.setEjercicioId(sentadilla.getId());
+            detalle3.setRutina(rutinaFullBody);
+            detalle3.setEjercicio(sentadilla);
             detalle3.setSeries(3);
             detalle3.setRepeticiones(12);
             detalle3.setDescansoSegundos(60);
             rutinaEjercicioRepository.save(detalle3);
 
             RutinaEjercicio detalle4 = new RutinaEjercicio();
-            detalle4.setRutinaId(rutinaFullBody.getId());
-            detalle4.setEjercicioId(pressBanca.getId());
+            detalle4.setRutina(rutinaFullBody);
+            detalle4.setEjercicio(pressBanca);
             detalle4.setSeries(3);
             detalle4.setRepeticiones(10);
             detalle4.setDescansoSegundos(60);
             rutinaEjercicioRepository.save(detalle4);
 
             RutinaEjercicio detalle5 = new RutinaEjercicio();
-            detalle5.setRutinaId(rutinaFullBody.getId());
-            detalle5.setEjercicioId(plancha.getId());
+            detalle5.setRutina(rutinaFullBody);
+            detalle5.setEjercicio(plancha);
             detalle5.setSeries(3);
             detalle5.setRepeticiones(1);
             detalle5.setDescansoSegundos(45);
             rutinaEjercicioRepository.save(detalle5);
 
             RutinaEjercicio detalle6 = new RutinaEjercicio();
-            detalle6.setRutinaId(rutinaFuerza.getId());
-            detalle6.setEjercicioId(sentadilla.getId());
+            detalle6.setRutina(rutinaFuerza);
+            detalle6.setEjercicio(sentadilla);
             detalle6.setSeries(5);
             detalle6.setRepeticiones(5);
             detalle6.setDescansoSegundos(180);
             rutinaEjercicioRepository.save(detalle6);
 
             RutinaEjercicio detalle7 = new RutinaEjercicio();
-            detalle7.setRutinaId(rutinaFuerza.getId());
-            detalle7.setEjercicioId(pesoMuerto.getId());
+            detalle7.setRutina(rutinaFuerza);
+            detalle7.setEjercicio(pesoMuerto);
             detalle7.setSeries(5);
             detalle7.setRepeticiones(5);
             detalle7.setDescansoSegundos(180);
             rutinaEjercicioRepository.save(detalle7);
 
             RutinaEjercicio detalle8 = new RutinaEjercicio();
-            detalle8.setRutinaId(rutinaCardio.getId());
-            detalle8.setEjercicioId(burpees.getId());
+            detalle8.setRutina(rutinaCardio);
+            detalle8.setEjercicio(burpees);
             detalle8.setSeries(4);
             detalle8.setRepeticiones(15);
             detalle8.setDescansoSegundos(45);
             rutinaEjercicioRepository.save(detalle8);
 
             RutinaEjercicio detalle9 = new RutinaEjercicio();
-            detalle9.setRutinaId(rutinaCardio.getId());
-            detalle9.setEjercicioId(plancha.getId());
+            detalle9.setRutina(rutinaCardio);
+            detalle9.setEjercicio(plancha);
             detalle9.setSeries(4);
             detalle9.setRepeticiones(1);
             detalle9.setDescansoSegundos(30);
             rutinaEjercicioRepository.save(detalle9);
 
             RutinaEjercicio detalle10 = new RutinaEjercicio();
-            detalle10.setRutinaId(rutinaHipertrofia.getId());
-            detalle10.setEjercicioId(curlBiceps.getId());
+            detalle10.setRutina(rutinaHipertrofia);
+            detalle10.setEjercicio(curlBiceps);
             detalle10.setSeries(3);
             detalle10.setRepeticiones(12);
             detalle10.setDescansoSegundos(60);
@@ -251,21 +251,21 @@ public class DataLoader {
              */
 
             AsignacionRutina asignacion1 = new AsignacionRutina();
-            asignacion1.setRutinaId(rutinaHipertrofia.getId());
+            asignacion1.setRutina(rutinaHipertrofia);
             asignacion1.setUsuarioId(socioJuanId);
             asignacion1.setFechaAsignacion(LocalDate.now());
             asignacion1.setEstado("ACTIVA");
             asignacionRutinaRepository.save(asignacion1);
 
             AsignacionRutina asignacion2 = new AsignacionRutina();
-            asignacion2.setRutinaId(rutinaFullBody.getId());
+            asignacion2.setRutina(rutinaFullBody);
             asignacion2.setUsuarioId(socioMariaId);
             asignacion2.setFechaAsignacion(LocalDate.now().minusDays(2));
             asignacion2.setEstado("ACTIVA");
             asignacionRutinaRepository.save(asignacion2);
 
             AsignacionRutina asignacion3 = new AsignacionRutina();
-            asignacion3.setRutinaId(rutinaCardio.getId());
+            asignacion3.setRutina(rutinaCardio);
             asignacion3.setUsuarioId(socioJuanId);
             asignacion3.setFechaAsignacion(LocalDate.now().minusDays(7));
             asignacion3.setEstado("INACTIVA");

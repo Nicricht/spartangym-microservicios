@@ -20,8 +20,9 @@ public class AsignacionRutina {
     private Integer id;
 
     @NotNull(message = "La rutina es obligatoria")
-    @Column(nullable = false)
-    private Integer rutinaId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "rutina_id", nullable = false)
+    private Rutina rutina;
 
     @NotNull(message = "El usuario es obligatorio")
     @Column(nullable = false)

@@ -8,6 +8,8 @@ import com.spartangym.asistencia.dto.MembresiaVigenteDTO;
 import com.spartangym.asistencia.dto.ReservaDTO;
 import com.spartangym.asistencia.model.Asistencia;
 import com.spartangym.asistencia.repository.AsistenciaRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -18,6 +20,8 @@ import java.util.Optional;
 
 @Service
 public class AsistenciaService {
+
+    private static final Logger log = LoggerFactory.getLogger(AsistenciaService.class);
 
     private final AsistenciaRepository repository;
     private final PlanesClient planesClient;
@@ -77,6 +81,7 @@ public class AsistenciaService {
     }
 
     public AsistenciaDTO checkIn(AsistenciaCreateDTO dto) {
+        log.info("ASISTENCIA_CHECKIN_REQUEST usuarioId={} tipo={}", dto.getUsuarioId(), dto.getTipo());
         validarMembresia(dto.getUsuarioId());
 
         if ("CLASE".equalsIgnoreCase(dto.getTipo())) {
@@ -93,6 +98,7 @@ public class AsistenciaService {
 
         Asistencia guardada = repository.save(asistencia);
 
+        log.info("ASISTENCIA_CHECKIN_CREATED asistenciaId={} usuarioId={}", guardada.getId(), guardada.getUsuarioId());
         return convertirADTO(guardada);
     }
 
@@ -109,11 +115,18 @@ public class AsistenciaService {
 
         Asistencia actualizada = repository.save(asistencia);
 
+        log.info("ASISTENCIA_CHECKOUT_COMPLETED asistenciaId={}", actualizada.getId());
         return Optional.of(convertirADTO(actualizada));
     }
 
     private void validarMembresia(Integer usuarioId) {
-        MembresiaVigenteDTO membresia = planesClient.buscarMembresiaVigente(usuarioId);
+        MembresiaVigenteDTO membresia;
+        try {
+            membresia = planesClient.buscarMembresiaVigente(usuarioId);
+        } catch (RuntimeException ex) {
+            log.warn("ASISTENCIA_MEMBERSHIP_REMOTE_ERROR usuarioId={} message={}", usuarioId, ex.getMessage());
+            throw new IllegalArgumentException("No se pudo validar la membresía del usuario");
+        }
 
         if (membresia == null || membresia.getVigente() == null || !membresia.getVigente()) {
             throw new IllegalArgumentException("El usuario no tiene membresía vigente");
@@ -125,7 +138,13 @@ public class AsistenciaService {
             throw new IllegalArgumentException("Para asistencia de tipo CLASE se requiere reservaId");
         }
 
-        ReservaDTO reserva = reservasClient.buscarPorId(reservaId);
+        ReservaDTO reserva;
+        try {
+            reserva = reservasClient.buscarPorId(reservaId);
+        } catch (RuntimeException ex) {
+            log.warn("ASISTENCIA_RESERVATION_REMOTE_ERROR reservaId={} message={}", reservaId, ex.getMessage());
+            throw new IllegalArgumentException("No se pudo validar la reserva indicada");
+        }
 
         if (reserva == null) {
             throw new IllegalArgumentException("La reserva indicada no existe");
