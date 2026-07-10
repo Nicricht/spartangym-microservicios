@@ -201,6 +201,18 @@ Detener servicios:
 
 El script de inicio revisa si los puertos del proyecto estan ocupados. Si hay conflicto, muestra que proceso esta usando el puerto para poder cerrarlo manualmente sin detener procesos ajenos.
 
+## Versiones de ejecucion
+
+La ejecucion principal es con Docker. Las versiones usadas por los contenedores quedan fijadas en `.env`:
+
+```text
+MAVEN_IMAGE=maven:3.9.9-eclipse-temurin-21
+JAVA_RUNTIME_IMAGE=eclipse-temurin:21-jre
+MYSQL_IMAGE=mysql:8.4
+```
+
+Con Docker no es necesario instalar Java, Maven ni MySQL en el computador, porque esas versiones se descargan como imagenes. Para modo local si se requiere JDK 21 y Maven instalados.
+
 ## Ejecucion con Docker Compose
 
 Levantar todo:
