@@ -34,6 +34,16 @@ Get-CimInstance Win32_Process |
         [void]$processIds.Add([int]$_.ProcessId)
     }
 
+$projectPorts = @(8080, 8081, 8082, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8761)
+Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+    Where-Object { $projectPorts -contains $_.LocalPort } |
+    ForEach-Object {
+        $process = Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue
+        if ($process -and $process.ProcessName -eq "java") {
+            [void]$processIds.Add([int]$_.OwningProcess)
+        }
+    }
+
 foreach ($processId in $processIds) {
     try {
         Stop-Process -Id $processId -Force

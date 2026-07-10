@@ -1,6 +1,7 @@
 param(
     [switch]$Local,
-    [switch]$NoBuild
+    [switch]$NoBuild,
+    [int]$DockerTimeoutSeconds = 900
 )
 
 $ErrorActionPreference = "Stop"
@@ -79,6 +80,33 @@ function Stop-DockerStack {
     }
 }
 
+function Invoke-DockerComposeUp {
+    $composeArgs = if ($NoBuild) {
+        @("compose", "up", "-d")
+    } else {
+        @("compose", "up", "--build", "-d")
+    }
+
+    $process = Start-Process -FilePath "docker" `
+        -ArgumentList $composeArgs `
+        -WorkingDirectory $root `
+        -WindowStyle Hidden `
+        -PassThru
+
+    if (-not $process.WaitForExit($DockerTimeoutSeconds * 1000)) {
+        try {
+            Stop-Process -Id $process.Id -Force
+        } catch {
+            Write-Host "No se pudo detener el proceso de Docker Compose."
+        }
+
+        Write-Host "Docker Compose no termino en $DockerTimeoutSeconds segundos. Se usara el modo local con H2."
+        return $false
+    }
+
+    return ($process.ExitCode -eq 0)
+}
+
 function Wait-Http($url, $seconds) {
     $limit = (Get-Date).AddSeconds($seconds)
     while ((Get-Date) -lt $limit) {
@@ -113,22 +141,42 @@ function Assert-ProjectPortsAvailable {
     throw "Hay puertos ocupados. Ejecuta stop-spartangym.cmd si SpartanGym ya estaba iniciado o cierra el programa indicado: $($details -join ', ')"
 }
 
+function Test-DockerPortsAvailable {
+    $ports = @(8080, 8081, 8082, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8761, 3306)
+    $conflicts = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+        Where-Object { $ports -contains $_.LocalPort }
+
+    if (-not $conflicts) {
+        return $true
+    }
+
+    $details = $conflicts | ForEach-Object {
+        $process = Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue
+        $name = if ($process) { $process.ProcessName } else { "PID $($_.OwningProcess)" }
+        "puerto $($_.LocalPort): $name"
+    }
+
+    Write-Host "Docker no puede iniciar porque hay puertos ocupados: $($details -join ', ')"
+    return $false
+}
+
 function Start-WithDocker {
     if (-not (Test-DockerReady)) {
         Write-Host "Docker no esta disponible. Se usara el modo local con H2."
         return $false
     }
 
+    Stop-DockerStack
+
+    if (-not (Test-DockerPortsAvailable)) {
+        Write-Host "Se usara el modo local con H2."
+        return $false
+    }
+
     Write-Host "Iniciando SpartanGym con Docker Compose..."
     Push-Location $root
     try {
-        if ($NoBuild) {
-            docker compose up -d
-        } else {
-            docker compose up --build -d
-        }
-
-        if ($LASTEXITCODE -ne 0) {
+        if (-not (Invoke-DockerComposeUp)) {
             Write-Host "Docker Compose fallo. Se usara el modo local con H2."
             Stop-DockerStack
             return $false
@@ -141,7 +189,7 @@ function Start-WithDocker {
         Pop-Location
     }
 
-    if (Wait-Http "http://localhost:8090/swagger-ui.html" 180) {
+    if (Wait-Http "http://localhost:8090/swagger-ui.html" 600) {
         Write-Host "SpartanGym esta funcionando con Docker."
         Write-Host "Swagger: http://localhost:8090/swagger-ui.html"
         Write-Host "Eureka:  http://localhost:8761"
