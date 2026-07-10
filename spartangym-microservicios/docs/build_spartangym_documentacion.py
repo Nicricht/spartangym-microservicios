@@ -132,7 +132,7 @@ def build():
         "Este documento explica como quedo organizado SpartanGym, que tecnologias usa, "
         "que hace cada microservicio, como se comunican, que errores aparecieron durante "
         "la configuracion y como se solucionaron. Tambien incluye comandos, configuraciones "
-        "y prompts que puedes pegar en ChatGPT para pedir explicaciones mas detalladas.",
+        "y ejercicios de estudio para repasar la defensa tecnica.",
     )
 
     add_heading(doc, "2. Resumen general del proyecto", 1)
@@ -461,29 +461,29 @@ http://localhost:8090/openapi/resenas""",
     add_bullet(doc, "Pruebas: JUnit y Mockito para probar servicios sin depender de todo el sistema.")
     add_bullet(doc, "Git/GitHub: ramas, commits, push y pull request.")
 
-    add_heading(doc, "13. Prompts para pegar en ChatGPT", 1)
-    add_body(doc, "Puedes pegar estos textos en ChatGPT para estudiar el proyecto por partes.")
+    add_heading(doc, "13. Ejercicios de estudio", 1)
+    add_body(doc, "Estos ejercicios sirven para repasar el proyecto por partes antes de la defensa.")
     add_code(
         doc,
-        """Prompt 1:
+        """Ejercicio 1:
 Estoy aprendiendo microservicios con Spring Boot. Explicame de forma simple que hace un API Gateway, Eureka Server y un microservicio cliente usando este proyecto SpartanGym como ejemplo.
 
-Prompt 2:
+Ejercicio 2:
 Explicame este flujo: Swagger UI -> API Gateway -> Eureka -> microservicio -> MySQL. Usa ejemplos con los servicios asistencia, planes y reservas.
 
-Prompt 3:
+Ejercicio 3:
 Ensenyame como funciona un controlador, un servicio, un repositorio, un DTO y una entidad en Spring Boot. Usa ejemplos de un sistema de gimnasio.
 
-Prompt 4:
+Ejercicio 4:
 Explicame Docker Compose linea por linea para un proyecto con MySQL, Eureka, Gateway y varios microservicios Spring Boot.
 
-Prompt 5:
+Ejercicio 5:
 Explicame que es CORS y por que Swagger fallo cuando intentaba cargar http://localhost:8086/v3/api-docs desde http://localhost:8090.
 
-Prompt 6:
+Ejercicio 6:
 Explicame JUnit y Mockito con un ejemplo de prueba para un servicio de inventario o notificaciones.
 
-Prompt 7:
+Ejercicio 7:
 Actua como profesor de Ingenieria Informatica y hazme preguntas para defender este proyecto SpartanGym en una presentacion oral.""",
     )
 

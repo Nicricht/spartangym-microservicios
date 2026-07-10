@@ -1,6 +1,14 @@
+############
+# Versiones fijadas para que Docker use las mismas imagenes en distintos equipos.
+############
+x-java-build: &java-build
+  args:
+    MAVEN_IMAGE: ${MAVEN_IMAGE:-maven:3.9.9-eclipse-temurin-21}
+    RUNTIME_IMAGE: ${JAVA_RUNTIME_IMAGE:-eclipse-temurin:21-jre}
+
 services:
   mysql:
-    image: mysql:8.4
+    image: ${MYSQL_IMAGE:-mysql:8.4}
     container_name: spartangym-mysql
     environment:
       MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
@@ -21,6 +29,7 @@ services:
   eureka-server:
     build:
       context: ./eureka-server
+      <<: *java-build
     container_name: spartangym-eureka-server
     ports:
       - "8761:8761"
@@ -30,6 +39,7 @@ services:
   autentificacion:
     build:
       context: ./autentificacion
+      <<: *java-build
     container_name: spartangym-autentificacion
     environment:
       DB_HOST: mysql
@@ -50,6 +60,7 @@ services:
   clase:
     build:
       context: ./clase
+      <<: *java-build
     container_name: spartangym-clase
     environment:
       DB_HOST: mysql
@@ -70,6 +81,7 @@ services:
   inventario:
     build:
       context: ./inventario
+      <<: *java-build
     container_name: spartangym-inventario
     environment:
       DB_HOST: mysql
@@ -90,6 +102,7 @@ services:
   finanzas:
     build:
       context: ./finanzas
+      <<: *java-build
     container_name: spartangym-finanzas
     environment:
       DB_HOST: mysql
@@ -110,6 +123,7 @@ services:
   planes:
     build:
       context: ./planes
+      <<: *java-build
     container_name: spartangym-planes
     environment:
       DB_HOST: mysql
@@ -130,6 +144,7 @@ services:
   rutinas:
     build:
       context: ./rutinas
+      <<: *java-build
     container_name: spartangym-rutinas
     environment:
       DB_HOST: mysql
@@ -150,6 +165,7 @@ services:
   asistencia:
     build:
       context: ./asistencia
+      <<: *java-build
     container_name: spartangym-asistencia
     environment:
       DB_HOST: mysql
@@ -170,6 +186,7 @@ services:
   reservas:
     build:
       context: ./reservas
+      <<: *java-build
     container_name: spartangym-reservas
     environment:
       DB_HOST: mysql
@@ -190,6 +207,7 @@ services:
   notificaciones:
     build:
       context: ./notificaciones
+      <<: *java-build
     container_name: spartangym-notificaciones
     environment:
       DB_HOST: mysql
@@ -210,6 +228,7 @@ services:
   resenas:
     build:
       context: ./resenas
+      <<: *java-build
     container_name: spartangym-resenas
     environment:
       DB_HOST: mysql
@@ -230,6 +249,7 @@ services:
   api-gateway:
     build:
       context: ./api-gateway
+      <<: *java-build
     container_name: spartangym-api-gateway
     environment:
       EUREKA_URL: http://eureka-server:8761/eureka/

@@ -69,6 +69,19 @@ function Test-DockerReady {
     }
 }
 
+function Test-Java21 {
+    if (-not (Test-Command "java")) {
+        return $false
+    }
+
+    try {
+        $versionOutput = (& java -version 2>&1) -join " "
+        return ($versionOutput -match 'version "21\.')
+    } catch {
+        return $false
+    }
+}
+
 function Stop-DockerStack {
     Push-Location $root
     try {
@@ -223,12 +236,12 @@ function Start-WithLocalH2 {
     Configure-Java
     Assert-ProjectPortsAvailable
 
-    if (-not (Test-Command "mvn")) {
-        throw "Maven no esta disponible. Para modo local instala Maven o usa Docker Desktop."
+    if (-not (Test-Java21)) {
+        throw "Java 21 no esta disponible. Para modo local instala JDK 21 o usa Docker Desktop."
     }
 
-    if (-not (Test-Command "java")) {
-        throw "Java no esta disponible. Para modo local instala JDK 21 o usa Docker Desktop."
+    if (-not (Test-Command "mvn")) {
+        throw "Maven no esta disponible. Para modo local instala Maven o usa Docker Desktop."
     }
 
     if (Test-Path $pidFile) {
