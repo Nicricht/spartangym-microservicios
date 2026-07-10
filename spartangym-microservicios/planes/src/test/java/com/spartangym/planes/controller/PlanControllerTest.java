@@ -12,12 +12,15 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -80,5 +83,47 @@ class PlanControllerTest {
                 .andExpect(jsonPath("$.nombre").value("Trimestral"));
 
         verify(service).crearPlan(any(PlanCreateDTO.class));
+    }
+
+    @Test
+    void actualizarPlan() throws Exception {
+        String planJson = """
+                {
+                  "nombre": "Anual",
+                  "descripcion": "Acceso por 365 dias",
+                  "precio": 210000,
+                  "duracionDias": 365
+                }
+                """;
+
+        PlanDTO planActualizado = new PlanDTO();
+        planActualizado.setId(1);
+        planActualizado.setNombre("Anual");
+        planActualizado.setDescripcion("Acceso por 365 dias");
+        planActualizado.setPrecio(210000.0);
+        planActualizado.setDuracionDias(365);
+        planActualizado.setEstado("ACTIVO");
+
+        when(service.actualizarPlan(any(Integer.class), any(PlanCreateDTO.class)))
+                .thenReturn(Optional.of(planActualizado));
+
+        mockMvc.perform(put("/api/v1/planes/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(planJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.nombre").value("Anual"));
+
+        verify(service).actualizarPlan(any(Integer.class), any(PlanCreateDTO.class));
+    }
+
+    @Test
+    void eliminarPlan() throws Exception {
+        when(service.eliminarPlan(1)).thenReturn(true);
+
+        mockMvc.perform(delete("/api/v1/planes/1"))
+                .andExpect(status().isNoContent());
+
+        verify(service).eliminarPlan(1);
     }
 }
